@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Beyond the Binary — Political Topics &amp; Hate Speech in Philippine Social Media</title>
+  <title>Political Topics &amp; Hate Speech in Philippine Social Media</title>
   <meta name="description" content="Interactive data narrative analyzing 17,596 tweets from the 2016 Philippine presidential election using label-blind BERTopic clustering, Monroe log-odds, and Tagalog NER.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23C44E52'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,6 @@
         <a href="#spectrum">Hate Spectrum</a>
         <a href="#news-filter">News Filter</a>
         <a href="#language">Language</a>
-        <a href="#playground">Playground</a>
         <a href="#entities">Entities</a>
         <a href="#method">Method</a>
       </nav>
@@ -36,10 +35,12 @@
     <!-- HERO -->
     <section class="hero" id="overview">
       <div class="prose">
-        <p class="eyebrow">CSCI 161.03 · COMPUTATIONAL SOCIAL SCIENCE</p>
         <h1 class="hero-title">Beyond the Binary: Where Political Hate Speech Actually Lives</h1>
         <p class="hero-subtitle">
-          Label-blind BERTopic clustering of 17,596 tweets from the 2016 Philippine presidential election reveals that online hostility erupts over repetitive television ads and campaign visibility far more than corruption probes or court rulings.
+          We applied BERTopic clustering
+to 17,596 cleaned tweets from the JCBlaise 2016 Philippine presidential election hate speech
+datase to determine which topics are associated with online hostility.
+        
         </p>
         <div class="hero-meta">
           <span><strong>Authors:</strong> Justin Bon M. Dela Cruz &amp; Bryce Geryk P. Rivero</span>
@@ -79,13 +80,16 @@
     <!-- CHAPTER 1: SEMANTIC LANDSCAPE -->
     <section class="chapter" id="map">
       <div class="prose">
-        <p class="chapter-num">01 · THE SEMANTIC LANDSCAPE</p>
-        <h2>Label-blind clustering uncovers 25 distinct election conversations</h2>
+        <p class="chapter-num">01 · TOPIC CLUSTERS</p>
+        <h2>BERTopic Clustering uncovered 25 distinct election conversations</h2>
         <p>
-          Most automated hate-speech pipelines treat toxicity as a binary flag—labeling a post as hostile or benign without explaining what political issue sparked it. To map the thematic terrain first, we stripped out all hate labels and projected all <strong>17,596 cleaned tweets</strong> through multilingual sentence embeddings (<code>paraphrase-multilingual-MiniLM-L12-v2</code>), UMAP dimensionality reduction, and HDBSCAN clustering (<code>min_cluster_size = 100</code>).
+         We projected <strong>17,596 cleaned tweets</strong> through multilingual sentence embeddings (<code>paraphrase-multilingual-MiniLM-L12-v2</code>), UMAP dimensionality reduction, and HDBSCAN clustering (<code>min_cluster_size = 100</code>).
         </p>
         <p>
-          Without ever seeing a single hate label, the model separated the 2016 election conversation into <strong>25 dense clusters</strong>: 21 clear political topics (58.1% of the corpus), 4 mixed hashtag or reaction clusters marked unclear (6.7%), and 6,193 unassigned outlier posts (35.2%). Click any island or dot below to inspect its tweets and keywords.
+         The model separated the 2016 election conversation into <strong>25 dense clusters</strong>: 21 clear political topics (58.1% of the corpus), 4 mixed hashtag or reaction clusters marked unclear (6.7%), and 6,193 unassigned outlier posts (35.2%). 
+        </p>
+        <p>
+          Click any island or dot below to inspect its tweets and keywords.
         </p>
       </div>
 
@@ -131,7 +135,7 @@
           <div class="category-pills" id="map-category-pills" role="group" aria-label="Filter map by theme"></div>
 
           <div class="ctfidf-bar">
-            <span class="control-label">Top c-TF-IDF</span>
+            <span class="control-label">Top Terms</span>
             <div class="ctfidf-pills" id="map-ctfidf-pills" role="group" aria-label="Filter map by top c-TF-IDF term"></div>
             <div id="map-active-term" class="active-term-chip" hidden></div>
           </div>
@@ -159,16 +163,13 @@
       </div>
     </section>
 
-    <!-- CHAPTER 2: THE BINAY PARADOX -->
+    <!-- CHAPTER 2:-->
     <section class="chapter" id="spectrum">
       <div class="prose">
-        <p class="chapter-num">02 · THE BINAY PARADOX</p>
+        <p class="chapter-num">02 · HATESPEECH DISTRIBUTION</p>
         <h2>Hate concentrates in ad fatigue—not corruption probes or court rulings</h2>
         <p>
-          Once the 21 topic names were locked in, we reintroduced the dataset's binary hate labels. If hostility simply tracked political scandal, corruption investigations and plunder complaints would top the chart. Instead, the data reveals an inverted hierarchy: <strong>8 high-hate clusters (56.7%–77.2%)</strong> revolve around intrusive television commercials, campaign jingles, and election-race anxiety, while <strong>13 topics</strong> sit below the 46.87% corpus average.
-        </p>
-        <p>
-          Strikingly, both the highest and lowest hostility rates in the entire corpus belong to topics about the exact same political family—a <strong>75.6 percentage point gap</strong> separated purely by context and media format.
+          Once the 21 topic names were locked in, we analyzed the distribution of hate speech across every cluster. If hostility simply tracked political scandal, corruption investigations and plunder complaints would top the chart. Instead, the data reveals an inverted hierarchy <strong>8 high-hate clusters (56.7%–77.2%)</strong> that revolve around intrusive television commercials, campaign jingles, and election-race anxiety, while <strong>13 topics</strong> sit below the 46.87% corpus average.
         </p>
       </div>
 
@@ -221,7 +222,7 @@
           <div class="viz-header">
             <div>
               <h3 class="viz-title">Side-by-Side Topic Comparator</h3>
-              <p class="viz-subtitle">Contrast any two political clusters—from court reporting to campaign ad backlash</p>
+              <p class="viz-subtitle">Contrast two topic clusters</p>
             </div>
             <div class="quick-pills" id="comp-presets" role="group" aria-label="Comparison presets">
               <button type="button" class="quick-pill active" data-a="22" data-b="2">Binay Paradox (T22 vs T02)</button>
@@ -239,16 +240,21 @@
       </div>
     </section>
 
-    <!-- CHAPTER 3: THE NEWS MIRAGE -->
+    <!-- CHAPTER 3: -->
     <section class="chapter" id="news-filter">
       <div class="prose">
-        <p class="chapter-num">03 · THE NEWS MIRAGE</p>
+        <p class="chapter-num">03 · FILTERING OUT NEWS</p>
         <h2>Removing news headlines reveals hidden hostility in investigative topics</h2>
         <p>
           Why did the Binay Senate corruption probe (<strong>T09</strong>) appear less hostile than the corpus average (42.0%)? Because Twitter mixes citizen commentary with shared news headlines. When we flagged and separated <strong>5,598 news-like tweets</strong> containing URLs, <code>via</code> attributions, or major Philippine outlet cues (such as ABS-CBN, Rappler, and Inquirer), the corpus-wide hate share jumped nearly ten points—from <strong>46.87% to 56.10%</strong>.
         </p>
         <p>
-          That shift falls unevenly across themes. Removing neutral news reports pushes <strong>T09</strong> up by <strong>+16.5 percentage points</strong> (from 42.0% to 58.5%), crossing into high-hostility territory. By contrast, ad-backlash topics barely move—confirming they were overwhelmingly organic citizen frustration from the start.
+          That shift falls unevenly across themes. Removing neutral news reports pushes <strong>T09</strong> up by <strong>+16.5 percentage points</strong> (from 42.0% to 58.5%). By contrast, ad-backlash topics barely move.
+          This indicates that these topics consistedly mostly of citizen frustration. 
+        </p>
+        <p>
+          Investigative topics, meanwhile, initially appeared to have a smaller percent share precisely because they consisted mostly of neutral (and hence, non-hate speech) news tweets.
+          However, despite this adjustment, they still had significantly less hate speech compared to ad topics.
         </p>
       </div>
 
@@ -257,7 +263,7 @@
           <div class="viz-header">
             <div>
               <h3 class="viz-title">All Tweets vs. Citizen-Only Tweets (Excluding News Links &amp; Outlets)</h3>
-              <p class="viz-subtitle">Hollow circles show all tweets; solid circles track live shift across the remaining 11,998 non-news tweets</p>
+              <p class="viz-subtitle">Hollow circles show all tweets, whike solid circles show non-news tweets</p>
             </div>
             <div class="toolbar-group">
               <span class="control-label">Sort</span>
@@ -287,16 +293,18 @@
       </div>
     </section>
 
-    <!-- CHAPTER 4: HOW HOSTILITY SPEAKS -->
+    <!-- CHAPTER 4: -->
     <section class="chapter" id="language">
       <div class="prose">
-        <p class="chapter-num">04 · HOW HOSTILITY SPEAKS</p>
+        <p class="chapter-num">04 · THE LANGUAGE OF HATESPEECH/p>
         <h2>Within the same topic, grammar and framing separate attacks from headlines</h2>
         <p>
-          Even inside a single issue, hate and non-hate tweets talk about the same candidates in structurally different ways. Using Monroe et al.&rsquo;s <strong>Fightin&rsquo; Words</strong> log-odds with an informative Dirichlet prior (&alpha;<sub>0</sub> = 1,000, verified across 100 and 10,000 with 84.2%–100% directional agreement) alongside bounded bigrams and trigrams, two mechanisms stand out:
+          Even inside a single issue, hate and non-hate tweets talk about the same candidates in structurally different ways. Through Fightin' Words analysis alongside bounded bigrams and trigrams, two mechanisms stand out:
         </p>
         <p>
-          First, Tagalog second-person pronouns (<code>ka</code>, <code>mo</code>) anchor direct scolding toward candidates, while non-hate posts use third-person titles and endorsements (<code>vp binay</code>, <code>i vote roxas</code>). Second, voters invert Binay&rsquo;s own <em>&ldquo;laki sa hirap&rdquo;</em> campaign narrative into the slur <code>nognog</code> across four topics, while in T09, <code>corrupt</code> appears in 28.1% of hate tweets versus just 2.0% of non-hate posts.
+          First, Tagalog second-person pronouns (<code>ka</code>, <code>mo</code>) show a direct scolding toward candidates, a "personalization" of politics, 
+          while non-hate posts use third-person titles and endorsements (<code>vp binay</code>, <code>i vote roxas</code>). 
+          Second, voters invert Binay&rsquo;s own <em>&ldquo;laki sa hirap&rdquo;</em> campaign narrative into the slur <code>nognog</code> across four topics, while in T09, <code>corrupt</code> appears in 28.1% of hate tweets versus just 2.0% of non-hate posts.
         </p>
       </div>
 
@@ -328,10 +336,7 @@
             </div>
             <div class="lang-examples-col">
               <div class="examples-header">
-                <h4>Contextual Evidence (Masked Tweets)</h4>
-                <p class="content-note">
-                  Handles and links are masked as <code>[USER]</code> and <code>[URL]</code>; verbatim election-era Taglish phrasing is retained for linguistic transparency.
-                </p>
+                <h4>Sample Masked Tweets</h4>
               </div>
               <div id="contextual-examples" class="examples-stack"></div>
             </div>
@@ -356,41 +361,17 @@
       </div>
     </section>
 
-    <!-- CHAPTER 5: INTERACTIVE PLAYGROUND -->
-    <section class="chapter" id="playground">
-      <div class="prose">
-        <p class="chapter-num">05 · INTERACTIVE PLAYGROUND</p>
-        <h2>Explore the corpus by playing with real tweets</h2>
-        <p>
-          Numbers describe the pattern, but individual posts bring it to life. Switch between three interactive modes below: match a mystery tweet to its BERTopic island using semantic clues, test your intuition against the dataset&rsquo;s hate labels, or compose your own Taglish post to watch Fightin&rsquo; Words and topic clusters react in real time.
-        </p>
-      </div>
-
-      <div class="viz-stage">
-        <div class="viz-card playground-card">
-          <div class="viz-header">
-            <div class="segmented" id="playground-mode-tabs" role="group" aria-label="Playground mode">
-              <button type="button" class="seg-btn active" data-mode="detective">🎯 Cluster Detective</button>
-              <button type="button" class="seg-btn" data-mode="judge">⚖️ Hate or Non-Hate?</button>
-              <button type="button" class="seg-btn" data-mode="lab">✍️ Tweet Lab</button>
-            </div>
-            <div class="quiz-score-pill" id="playground-stats">🔥 Streak 0 · Best 0 · Score 0 / 0</div>
-          </div>
-          <div id="playground-body"></div>
-        </div>
-      </div>
-    </section>
-
+    
     <!-- CHAPTER 6: NAMED ENTITIES & NLP LIMITS -->
     <section class="chapter" id="entities">
       <div class="prose">
-        <p class="chapter-num">06 · NAMED ENTITIES &amp; NLP LIMITS</p>
+        <p class="chapter-num">05 · NAMED ENTITIES</p>
         <h2>Binay and Roxas dominate mentions, while ALL-CAPS insults break Tagalog NER</h2>
         <p>
-          Running <code>calamanCy</code> (<code>tl_calamancy_md-0.2.0</code>) across untouched tweet text extracted <strong>20,944 entity mentions</strong> across 13,009 tweets (4,587 had zero detections). Counterintuitively, non-hate tweets contain <em>more</em> person mentions per 100 tweets (<strong>106.5 vs. 86.7</strong>)—driven by multi-name news headlines (138.5 entities/100) and the fact that angry ad-reaction tweets frequently vent without explicitly naming the politician.
+          Running <code>calamanCy</code> (<code>tl_calamancy_md-0.2.0</code>) across untouched tweet text extracted <strong>20,944 entity mentions</strong> across 13,009 tweets (4,587 had zero detections). Counterintuitively, non-hate tweets contain <em>more</em> person mentions per 100 tweets (<strong>106.5 vs. 86.7</strong>), due to multi-name news headlines (138.5 entities/100) and the fact that angry ad-reaction tweets frequently vent without explicitly naming the politician.
         </p>
         <p>
-          Evaluating a formal Tagalog news-trained NER tagger on noisy Taglish social media also reveals instructive failure modes: because formal news reserves ALL-CAPS for acronyms, the tagger repeatedly misclassifies shouted insults like <code>NOGNOG</code> and Tagalog pronouns like <code>AKO</code> as <code>ORGANIZATION</code> entities, and tags <code>MAR ROXAS</code> as a <code>LOCATION</code>.
+         We note the following limitation: because formal news reserves ALL-CAPS for acronyms, the NER model repeatedly misclassifies shouted insults like <code>NOGNOG</code> and Tagalog pronouns like <code>AKO</code> as <code>ORGANIZATION</code> entities, and tags <code>MAR ROXAS</code> as a <code>LOCATION</code>.
         </p>
       </div>
 
@@ -414,7 +395,7 @@
         <div class="viz-card">
           <div class="viz-header">
             <div>
-              <h3 class="viz-title">Entity Density &amp; The News Effect</h3>
+              <h3 class="viz-title">Entity Density &amp; The Effect of News</h3>
               <p class="viz-subtitle">Why non-hate posts average more named entities</p>
             </div>
             <div class="segmented" id="ner-density-tabs" role="group" aria-label="Entity density view">
@@ -428,14 +409,11 @@
       </div>
     </section>
 
-    <!-- CHAPTER 7: PIPELINE, RIGOR & SCOPE -->
+    <!-- CHAPTER 6: PIPELINE, RIGOR & SCOPE -->
     <section class="chapter" id="method">
       <div class="prose">
-        <p class="chapter-num">07 · METHODOLOGY &amp; SCOPE</p>
+        <p class="chapter-num">06 · METHODOLOGY &amp; SCOPE</p>
         <h2>From 18,464 raw records to validated political clusters</h2>
-        <p>
-          Every modeling decision—duplicate deduplication, exact-text conflict removal, stopword preservation during n-gram scoring, and seven BERTopic hyperparameter comparisons—was logged to prevent label leakage during topic discovery.
-        </p>
       </div>
 
       <div class="viz-stage">
@@ -475,7 +453,6 @@
           <div class="viz-header">
             <div>
               <h3 class="viz-title">BERTopic Hyperparameter Sweep (7 Configurations)</h3>
-              <p class="viz-subtitle">Evaluated label-blind; <code>cluster_size_100</code> balanced cluster granularity with the lowest outlier rate</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -497,20 +474,7 @@
           </div>
         </div>
 
-        <div class="limitations-grid">
-          <div class="limit-card">
-            <h4>Inherited Binary Labels</h4>
-            <p>Hate/non-hate labels come directly from JCBlaise &amp; Cabasag et al. (2019). Proportions describe this 2016 corpus and do not claim causal or platform-wide rates.</p>
-          </div>
-          <div class="limit-card">
-            <h4>Taglish &amp; Pragmatic Noise</h4>
-            <p>Code-switching, irony, sarcasm, and truncated tweets challenge unsupervised clustering; 4 mixed clusters and 35.2% outliers are explicitly reported rather than forced.</p>
-          </div>
-          <div class="limit-card">
-            <h4>Exploratory Tagalog NER</h4>
-            <p><code>calamanCy</code> was trained on formal Tagalog news, and an entity mention alone does not establish whether a named politician is the target or speaker.</p>
-          </div>
-        </div>
+       
       </div>
     </section>
   </main>
