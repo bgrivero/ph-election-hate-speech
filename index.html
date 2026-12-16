@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beyond the Binary — Political Topics &amp; Hate Speech in Philippine Social Media</title>
+  <meta name="description" content="Interactive data narrative analyzing 17,596 tweets from the 2016 Philippine presidential election using label-blind BERTopic clustering, Monroe log-odds, and Tagalog NER.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23C44E52'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a href="#overview" class="site-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>PH Election Hate Speech · 2016</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#map">Topic Map</a>
+        <a href="#spectrum">Hate Spectrum</a>
+        <a href="#news-filter">News Filter</a>
+        <a href="#language">Language</a>
+        <a href="#playground">Playground</a>
+        <a href="#entities">Entities</a>
+        <a href="#method">Method</a>
+      </nav>
+    </div>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="overview">
+      <div class="prose">
+        <p class="eyebrow">CSCI 161.03 · COMPUTATIONAL SOCIAL SCIENCE</p>
+        <h1 class="hero-title">Beyond the Binary: Where Political Hate Speech Actually Lives</h1>
+        <p class="hero-subtitle">
+          Label-blind BERTopic clustering of 17,596 tweets from the 2016 Philippine presidential election reveals that online hostility erupts over repetitive television ads and campaign visibility far more than corruption probes or court rulings.
+        </p>
+        <div class="hero-meta">
+          <span><strong>Authors:</strong> Justin Bon M. Dela Cruz &amp; Bryce Geryk P. Rivero</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span><strong>Corpus:</strong> JCBlaise <code>hatespeech_filipino</code></span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span><strong>Models:</strong> MiniLM-L12-v2 &amp; calamanCy NER</span>
+        </div>
+      </div>
+
+      <div class="viz-stage">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-value">17,596</span>
+            <span class="kpi-label">Cleaned Election Tweets</span>
+            <span class="kpi-sub">Deduped from 18,464 raw posts</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value">46.87%</span>
+            <span class="kpi-label">Corpus Hate Share</span>
+            <span class="kpi-sub">8,247 hate · 9,349 non-hate</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value">21</span>
+            <span class="kpi-label">Interpretable Topics</span>
+            <span class="kpi-sub">10,221 tweets (58.1%) + 4 unclear</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-value">1.6% → 77.2%</span>
+            <span class="kpi-label">Cross-Topic Hate Spread</span>
+            <span class="kpi-sub">75.6 pp gap across political issues</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 1: SEMANTIC LANDSCAPE -->
+    <section class="chapter" id="map">
+      <div class="prose">
+        <p class="chapter-num">01 · THE SEMANTIC LANDSCAPE</p>
+        <h2>Label-blind clustering uncovers 25 distinct election conversations</h2>
+        <p>
+          Most automated hate-speech pipelines treat toxicity as a binary flag—labeling a post as hostile or benign without explaining what political issue sparked it. To map the thematic terrain first, we stripped out all hate labels and projected all <strong>17,596 cleaned tweets</strong> through multilingual sentence embeddings (<code>paraphrase-multilingual-MiniLM-L12-v2</code>), UMAP dimensionality reduction, and HDBSCAN clustering (<code>min_cluster_size = 100</code>).
+        </p>
+        <p>
+          Without ever seeing a single hate label, the model separated the 2016 election conversation into <strong>25 dense clusters</strong>: 21 clear political topics (58.1% of the corpus), 4 mixed hashtag or reaction clusters marked unclear (6.7%), and 6,193 unassigned outlier posts (35.2%). Click any island or dot below to inspect its tweets and keywords.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="viz-card map-card">
+          <div class="map-toolbar">
+            <div class="toolbar-group">
+              <span class="control-label">Color by</span>
+              <div class="segmented" id="map-color-group" role="group" aria-label="Map coloring mode">
+                <button type="button" class="seg-btn active" data-color="theme">Theme</button>
+                <button type="button" class="seg-btn" data-color="hate">Hate Label</button>
+                <button type="button" class="seg-btn" data-color="rate">Topic Hate %</button>
+              </div>
+            </div>
+            <div class="toolbar-group">
+              <span class="control-label">Label</span>
+              <div class="segmented" id="map-label-filter" role="group" aria-label="Filter map by hate label">
+                <button type="button" class="seg-btn active" data-label="all">All</button>
+                <button type="button" class="seg-btn" data-label="hate">Hate</button>
+                <button type="button" class="seg-btn" data-label="nonhate">Non-Hate</button>
+              </div>
+            </div>
+            <div class="map-search-wrap">
+              <input type="search" id="map-search" placeholder="Search c-TF-IDF term or topic (e.g. corrupt, commercial, makati)…" autocomplete="off" aria-label="Search c-TF-IDF terms or topics">
+              <div id="map-search-results" class="search-dropdown" hidden></div>
+            </div>
+            <div class="toolbar-group toolbar-toggles">
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggle-hide-outliers">
+                <span>Hide outliers (35.2%)</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggle-non-news">
+                <span>Citizen tweets only</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggle-all-labels">
+                <span>All labels</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="category-pills" id="map-category-pills" role="group" aria-label="Filter map by theme"></div>
+
+          <div class="ctfidf-bar">
+            <span class="control-label">Top c-TF-IDF</span>
+            <div class="ctfidf-pills" id="map-ctfidf-pills" role="group" aria-label="Filter map by top c-TF-IDF term"></div>
+            <div id="map-active-term" class="active-term-chip" hidden></div>
+          </div>
+
+          <div class="map-layout">
+            <div class="map-canvas-column">
+              <div class="map-canvas-wrap">
+                <canvas id="umap-canvas" aria-label="2D cluster map of 17,596 election tweets"></canvas>
+                <div class="map-live-stats" id="map-live-stats">17,596 tweets · 46.9% hate</div>
+                <div class="map-zoom-controls" aria-label="Map zoom controls">
+                  <button type="button" class="zoom-btn" id="map-zoom-in" title="Zoom in">+</button>
+                  <button type="button" class="zoom-btn" id="map-zoom-out" title="Zoom out">−</button>
+                  <button type="button" class="zoom-btn zoom-btn-text" id="map-focus-btn" title="Focus selected cluster">Focus</button>
+                  <button type="button" class="zoom-btn zoom-btn-text" id="map-random-btn" title="Sample a random visible tweet">🎲 Random</button>
+                  <button type="button" class="zoom-btn zoom-btn-text" id="map-zoom-reset" title="Reset view (Esc)">Reset</button>
+                </div>
+                <div class="map-hint">Scroll to zoom · Drag to pan · Click any dot to inspect its tweet</div>
+              </div>
+              <div class="map-legend" id="map-legend"></div>
+            </div>
+
+            <aside class="topic-inspector" id="topic-inspector" aria-live="polite"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: THE BINAY PARADOX -->
+    <section class="chapter" id="spectrum">
+      <div class="prose">
+        <p class="chapter-num">02 · THE BINAY PARADOX</p>
+        <h2>Hate concentrates in ad fatigue—not corruption probes or court rulings</h2>
+        <p>
+          Once the 21 topic names were locked in, we reintroduced the dataset's binary hate labels. If hostility simply tracked political scandal, corruption investigations and plunder complaints would top the chart. Instead, the data reveals an inverted hierarchy: <strong>8 high-hate clusters (56.7%–77.2%)</strong> revolve around intrusive television commercials, campaign jingles, and election-race anxiety, while <strong>13 topics</strong> sit below the 46.87% corpus average.
+        </p>
+        <p>
+          Strikingly, both the highest and lowest hostility rates in the entire corpus belong to topics about the exact same political family—a <strong>75.6 percentage point gap</strong> separated purely by context and media format.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="contrast-strip">
+          <button type="button" class="contrast-card contrast-low" data-jump-topic="22">
+            <span class="contrast-badge">LOWEST · T22</span>
+            <span class="contrast-stat">1.6% Hate</span>
+            <span class="contrast-title">Junjun Binay SC &amp; Ombudsman Ruling</span>
+            <span class="contrast-note">126 tweets · Legal &amp; court reporting</span>
+          </button>
+          <button type="button" class="contrast-card contrast-mid" data-jump-topic="9">
+            <span class="contrast-badge">BELOW AVG · T09</span>
+            <span class="contrast-stat">42.0% Hate</span>
+            <span class="contrast-title">Binay Corruption Probe &amp; Senate</span>
+            <span class="contrast-note">424 tweets · Headlines + citizen anger</span>
+          </button>
+          <button type="button" class="contrast-card contrast-high" data-jump-topic="2">
+            <span class="contrast-badge">HIGHEST · T02</span>
+            <span class="contrast-stat">77.2% Hate</span>
+            <span class="contrast-title">Binay TV Commercials &amp; Ads</span>
+            <span class="contrast-note">1,056 tweets · Direct viewer backlash</span>
+          </button>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">Hate-Label Share Across All 21 Interpretable Topics</h3>
+              <p class="viz-subtitle">Compared against the 46.87% corpus average · Click any bar to jump to its language breakdown</p>
+            </div>
+            <div class="toolbar-group">
+              <span class="control-label">Sort</span>
+              <div class="segmented" id="spectrum-sort" role="group" aria-label="Sort spectrum">
+                <button type="button" class="seg-btn active" data-sort="hate">Hate %</button>
+                <button type="button" class="seg-btn" data-sort="volume">Volume</button>
+                <button type="button" class="seg-btn" data-sort="category">Theme</button>
+              </div>
+            </div>
+          </div>
+          <div class="category-pills" id="spectrum-category-pills"></div>
+          <div class="candidate-bar">
+            <span class="control-label">Candidate Spotlight</span>
+            <div class="candidate-pills" id="spectrum-candidate-pills" role="group" aria-label="Filter topics by candidate"></div>
+          </div>
+          <div id="spectrum-chart" class="svg-host"></div>
+        </div>
+
+        <div class="viz-card comparator-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">Side-by-Side Topic Comparator</h3>
+              <p class="viz-subtitle">Contrast any two political clusters—from court reporting to campaign ad backlash</p>
+            </div>
+            <div class="quick-pills" id="comp-presets" role="group" aria-label="Comparison presets">
+              <button type="button" class="quick-pill active" data-a="22" data-b="2">Binay Paradox (T22 vs T02)</button>
+              <button type="button" class="quick-pill" data-a="9" data-b="2">Probe vs Ads (T09 vs T02)</button>
+              <button type="button" class="quick-pill" data-a="12" data-b="15">Roxas Ticket vs Anxiety (T12 vs T15)</button>
+            </div>
+          </div>
+          <div class="comp-selectors">
+            <select id="comp-select-a" aria-label="First topic to compare"></select>
+            <button type="button" class="btn-swap" id="comp-swap-btn" title="Swap topics" aria-label="Swap topics">⇄</button>
+            <select id="comp-select-b" aria-label="Second topic to compare"></select>
+          </div>
+          <div class="comp-grid" id="comp-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: THE NEWS MIRAGE -->
+    <section class="chapter" id="news-filter">
+      <div class="prose">
+        <p class="chapter-num">03 · THE NEWS MIRAGE</p>
+        <h2>Removing news headlines reveals hidden hostility in investigative topics</h2>
+        <p>
+          Why did the Binay Senate corruption probe (<strong>T09</strong>) appear less hostile than the corpus average (42.0%)? Because Twitter mixes citizen commentary with shared news headlines. When we flagged and separated <strong>5,598 news-like tweets</strong> containing URLs, <code>via</code> attributions, or major Philippine outlet cues (such as ABS-CBN, Rappler, and Inquirer), the corpus-wide hate share jumped nearly ten points—from <strong>46.87% to 56.10%</strong>.
+        </p>
+        <p>
+          That shift falls unevenly across themes. Removing neutral news reports pushes <strong>T09</strong> up by <strong>+16.5 percentage points</strong> (from 42.0% to 58.5%), crossing into high-hostility territory. By contrast, ad-backlash topics barely move—confirming they were overwhelmingly organic citizen frustration from the start.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">All Tweets vs. Citizen-Only Tweets (Excluding News Links &amp; Outlets)</h3>
+              <p class="viz-subtitle">Hollow circles show all tweets; solid circles track live shift across the remaining 11,998 non-news tweets</p>
+            </div>
+            <div class="toolbar-group">
+              <span class="control-label">Sort</span>
+              <div class="segmented" id="news-sort" role="group" aria-label="Sort news shift chart">
+                <button type="button" class="seg-btn active" data-sort="shift">Biggest Shift</button>
+                <button type="button" class="seg-btn" data-sort="nonnews">Citizen Hate %</button>
+              </div>
+            </div>
+          </div>
+          <div class="scrubber-bar">
+            <button type="button" class="btn-play" id="news-play-btn">▶ Play Shift</button>
+            <div class="scrubber-slider-wrap">
+              <label for="news-scrubber" class="scrubber-lbl">News tweets filtered out: <strong id="news-scrubber-pct">100%</strong></label>
+              <input type="range" id="news-scrubber" min="0" max="100" value="100" step="1">
+            </div>
+            <div class="scrubber-readout" id="news-scrubber-readout">
+              <span>Removed: <strong>5,598</strong> / 5,598 news</span>
+              <span class="meta-sep">·</span>
+              <span>Corpus hate: <strong>56.10%</strong></span>
+            </div>
+          </div>
+          <div id="news-dumbbell-chart" class="svg-host"></div>
+          <p class="viz-footnote">
+            * Caution on small citizen-only denominators after removing news links: T16 (n = 10 non-news tweets), T12 (n = 12), and T22 (n = 16).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: HOW HOSTILITY SPEAKS -->
+    <section class="chapter" id="language">
+      <div class="prose">
+        <p class="chapter-num">04 · HOW HOSTILITY SPEAKS</p>
+        <h2>Within the same topic, grammar and framing separate attacks from headlines</h2>
+        <p>
+          Even inside a single issue, hate and non-hate tweets talk about the same candidates in structurally different ways. Using Monroe et al.&rsquo;s <strong>Fightin&rsquo; Words</strong> log-odds with an informative Dirichlet prior (&alpha;<sub>0</sub> = 1,000, verified across 100 and 10,000 with 84.2%–100% directional agreement) alongside bounded bigrams and trigrams, two mechanisms stand out:
+        </p>
+        <p>
+          First, Tagalog second-person pronouns (<code>ka</code>, <code>mo</code>) anchor direct scolding toward candidates, while non-hate posts use third-person titles and endorsements (<code>vp binay</code>, <code>i vote roxas</code>). Second, voters invert Binay&rsquo;s own <em>&ldquo;laki sa hirap&rdquo;</em> campaign narrative into the slur <code>nognog</code> across four topics, while in T09, <code>corrupt</code> appears in 28.1% of hate tweets versus just 2.0% of non-hate posts.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="viz-card">
+          <div class="lang-controls">
+            <div class="lang-topic-bar">
+              <div class="quick-pills" id="lang-quick-pills" role="group" aria-label="Featured topics"></div>
+              <label class="select-wrap">
+                <span class="sr-only">Select any topic</span>
+                <select id="lang-topic-select" aria-label="Select topic for language analysis"></select>
+              </label>
+            </div>
+            <div class="toolbar-group">
+              <div class="segmented" id="lang-gram-group" role="group" aria-label="Linguistic feature unit">
+                <button type="button" class="seg-btn active" data-gram="unigrams">Unigrams (Log-Odds z)</button>
+                <button type="button" class="seg-btn" data-gram="bigrams">Bigrams (Δ Share pp)</button>
+                <button type="button" class="seg-btn" data-gram="trigrams">Trigrams (Δ Share pp)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lang-topic-banner" id="lang-topic-banner"></div>
+
+          <div class="lang-grid">
+            <div class="lang-chart-col">
+              <div id="language-bar-chart" class="svg-host"></div>
+              <p class="viz-footnote" id="lang-metric-note"></p>
+            </div>
+            <div class="lang-examples-col">
+              <div class="examples-header">
+                <h4>Contextual Evidence (Masked Tweets)</h4>
+                <p class="content-note">
+                  Handles and links are masked as <code>[USER]</code> and <code>[URL]</code>; verbatim election-era Taglish phrasing is retained for linguistic transparency.
+                </p>
+              </div>
+              <div id="contextual-examples" class="examples-stack"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-card tracker-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">Cross-Topic Fightin&rsquo; Words Tracker (1,278 Words)</h3>
+              <p class="viz-subtitle">See how any Tagalog or English word shifts between hate and non-hate across every topic where it appears (min_df &ge; 5)</p>
+            </div>
+            <div class="word-search-wrap">
+              <input type="search" id="word-search" placeholder="Search 1,278 words (e.g. nognog, ka, corrupt)…" autocomplete="off" aria-label="Search full corpus vocabulary">
+              <div id="word-search-results" class="search-dropdown" hidden></div>
+            </div>
+          </div>
+          <div class="quick-pills word-presets" id="word-presets" role="group" aria-label="Featured words"></div>
+          <div class="word-summary" id="word-summary"></div>
+          <div id="word-tracker-chart" class="svg-host"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: INTERACTIVE PLAYGROUND -->
+    <section class="chapter" id="playground">
+      <div class="prose">
+        <p class="chapter-num">05 · INTERACTIVE PLAYGROUND</p>
+        <h2>Explore the corpus by playing with real tweets</h2>
+        <p>
+          Numbers describe the pattern, but individual posts bring it to life. Switch between three interactive modes below: match a mystery tweet to its BERTopic island using semantic clues, test your intuition against the dataset&rsquo;s hate labels, or compose your own Taglish post to watch Fightin&rsquo; Words and topic clusters react in real time.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="viz-card playground-card">
+          <div class="viz-header">
+            <div class="segmented" id="playground-mode-tabs" role="group" aria-label="Playground mode">
+              <button type="button" class="seg-btn active" data-mode="detective">🎯 Cluster Detective</button>
+              <button type="button" class="seg-btn" data-mode="judge">⚖️ Hate or Non-Hate?</button>
+              <button type="button" class="seg-btn" data-mode="lab">✍️ Tweet Lab</button>
+            </div>
+            <div class="quiz-score-pill" id="playground-stats">🔥 Streak 0 · Best 0 · Score 0 / 0</div>
+          </div>
+          <div id="playground-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: NAMED ENTITIES & NLP LIMITS -->
+    <section class="chapter" id="entities">
+      <div class="prose">
+        <p class="chapter-num">06 · NAMED ENTITIES &amp; NLP LIMITS</p>
+        <h2>Binay and Roxas dominate mentions, while ALL-CAPS insults break Tagalog NER</h2>
+        <p>
+          Running <code>calamanCy</code> (<code>tl_calamancy_md-0.2.0</code>) across untouched tweet text extracted <strong>20,944 entity mentions</strong> across 13,009 tweets (4,587 had zero detections). Counterintuitively, non-hate tweets contain <em>more</em> person mentions per 100 tweets (<strong>106.5 vs. 86.7</strong>)—driven by multi-name news headlines (138.5 entities/100) and the fact that angry ad-reaction tweets frequently vent without explicitly naming the politician.
+        </p>
+        <p>
+          Evaluating a formal Tagalog news-trained NER tagger on noisy Taglish social media also reveals instructive failure modes: because formal news reserves ALL-CAPS for acronyms, the tagger repeatedly misclassifies shouted insults like <code>NOGNOG</code> and Tagalog pronouns like <code>AKO</code> as <code>ORGANIZATION</code> entities, and tags <code>MAR ROXAS</code> as a <code>LOCATION</code>.
+        </p>
+      </div>
+
+      <div class="viz-stage entities-grid">
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">Top Predicted Entity Strings</h3>
+              <p class="viz-subtitle">Click any row to inspect topic drivers · Amber badges flag formal-news NER errors</p>
+            </div>
+            <div class="segmented" id="ner-type-tabs" role="group" aria-label="Entity type">
+              <button type="button" class="seg-btn active" data-etype="PERSON">Person</button>
+              <button type="button" class="seg-btn" data-etype="ORGANIZATION">Org</button>
+              <button type="button" class="seg-btn" data-etype="LOCATION">Location</button>
+            </div>
+          </div>
+          <div id="ner-top-chart" class="svg-host"></div>
+          <div class="entity-drilldown" id="ner-entity-detail"></div>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">Entity Density &amp; The News Effect</h3>
+              <p class="viz-subtitle">Why non-hate posts average more named entities</p>
+            </div>
+            <div class="segmented" id="ner-density-tabs" role="group" aria-label="Entity density view">
+              <button type="button" class="seg-btn active" data-dview="dist">Per Tweet (0–4+)</button>
+              <button type="button" class="seg-btn" data-dview="news">News vs. Citizen</button>
+              <button type="button" class="seg-btn" data-dview="topics">By Topic (Person)</button>
+            </div>
+          </div>
+          <div id="ner-density-chart" class="svg-host"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 7: PIPELINE, RIGOR & SCOPE -->
+    <section class="chapter" id="method">
+      <div class="prose">
+        <p class="chapter-num">07 · METHODOLOGY &amp; SCOPE</p>
+        <h2>From 18,464 raw records to validated political clusters</h2>
+        <p>
+          Every modeling decision—duplicate deduplication, exact-text conflict removal, stopword preservation during n-gram scoring, and seven BERTopic hyperparameter comparisons—was logged to prevent label leakage during topic discovery.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="pipeline-strip" aria-label="Data processing pipeline">
+          <div class="pipe-step">
+            <span class="pipe-num">18,464</span>
+            <span class="pipe-name">Pooled Source Tweets</span>
+            <span class="pipe-desc">Train + valid + test splits</span>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">17,596</span>
+            <span class="pipe-name">Cleaned Corpus</span>
+            <span class="pipe-desc">−496 dupes · −372 conflicts</span>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">384-D</span>
+            <span class="pipe-name">MiniLM Embeddings</span>
+            <span class="pipe-desc">Label-blind multilingual vectors</span>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-num">5-D</span>
+            <span class="pipe-name">UMAP Reduction</span>
+            <span class="pipe-desc">15 neighbors · cosine metric</span>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step pipe-step-accent">
+            <span class="pipe-num">25 Clusters</span>
+            <span class="pipe-name">HDBSCAN (min=100)</span>
+            <span class="pipe-desc">Lowest 35.2% outlier rate</span>
+          </div>
+        </div>
+
+        <div class="viz-card table-card">
+          <div class="viz-header">
+            <div>
+              <h3 class="viz-title">BERTopic Hyperparameter Sweep (7 Configurations)</h3>
+              <p class="viz-subtitle">Evaluated label-blind; <code>cluster_size_100</code> balanced cluster granularity with the lowest outlier rate</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="hyperparameter-table">
+              <thead>
+                <tr>
+                  <th>Run Configuration</th>
+                  <th class="num">UMAP Neighbors</th>
+                  <th class="num">Min Cluster Size</th>
+                  <th class="num">Min Samples</th>
+                  <th class="num">Clusters</th>
+                  <th class="num">Outlier %</th>
+                  <th class="num">Largest Cluster</th>
+                  <th class="num">Unique Top Words</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="limitations-grid">
+          <div class="limit-card">
+            <h4>Inherited Binary Labels</h4>
+            <p>Hate/non-hate labels come directly from JCBlaise &amp; Cabasag et al. (2019). Proportions describe this 2016 corpus and do not claim causal or platform-wide rates.</p>
+          </div>
+          <div class="limit-card">
+            <h4>Taglish &amp; Pragmatic Noise</h4>
+            <p>Code-switching, irony, sarcasm, and truncated tweets challenge unsupervised clustering; 4 mixed clusters and 35.2% outliers are explicitly reported rather than forced.</p>
+          </div>
+          <div class="limit-card">
+            <h4>Exploratory Tagalog NER</h4>
+            <p><code>calamanCy</code> was trained on formal Tagalog news, and an entity mention alone does not establish whether a named politician is the target or speaker.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-info">
+        <p class="footer-title">Political Topics and Forms of Hate Speech in Philippine Social Media</p>
+        <p class="footer-meta">
+          Justin Bon M. Dela Cruz &amp; Bryce Geryk P. Rivero · CSCI 161.03 · Dataset: JCBlaise <code>hatespeech_filipino</code> (Cabasag et al., 2019)
+        </p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn-outline" id="copy-apa">Copy APA Citation</button>
+        <button type="button" class="btn-outline" id="copy-bibtex">Copy BibTeX</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="chart-tooltip" id="chart-tooltip" role="status" aria-hidden="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
