@@ -540,6 +540,7 @@ function setupPlayground({
 }) {
   const body = document.getElementById("playground-body");
   const statsPill = document.getElementById("playground-stats");
+  if (!body || !statsPill) return;
   let activeMode = "detective";
 
   const detState = { streak: 0, best: 0, score: 0, total: 0, targetIdx: -1, options: [], guessedId: null };
