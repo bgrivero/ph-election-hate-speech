@@ -25,6 +25,7 @@
         <a href="#news-filter">News Filter</a>
         <a href="#language">Language</a>
         <a href="#entities">Entities</a>
+        <a href="#cleaning">Cleaning</a>
         <a href="#method">Method</a>
       </nav>
     </div>
@@ -409,10 +410,82 @@ datase to determine which topics are associated with online hostility.
       </div>
     </section>
 
-    <!-- CHAPTER 6: PIPELINE, RIGOR & SCOPE -->
+    <!-- CHAPTER 6: DATA CLEANING -->
+    <section class="chapter" id="cleaning">
+      <div class="prose">
+        <p class="chapter-num">06 · DATA CLEANING</p>
+        <h2>Getting from 22,451 raw rows down to 17,596 usable tweets</h2>
+        <p>
+          The JCBlaise <code>hatespeech_filipino</code> dataset ships as three CSV files (<code>train</code>, <code>valid</code>, and <code>test</code>) with 22,451 rows in total. Before running any clustering, we pooled the splits and cleaned out broken rows, duplicates, and label conflicts.
+        </p>
+      </div>
+
+      <div class="viz-stage">
+        <div class="viz-card cleaning-card">
+          <div class="cleaning-list">
+            <div class="cleaning-row">
+              <div class="cleaning-step-meta">
+                <span class="cleaning-badge">STEP 1</span>
+                <span class="cleaning-count">22,451 rows</span>
+              </div>
+              <div class="cleaning-body">
+                <h3>Load raw splits with the Python CSV parser</h3>
+                <p>Pandas&rsquo; default C parser threw a buffer error on malformed quotes and broken line breaks in the raw files, so we loaded them with <code>engine='python'</code> and <code>on_bad_lines='skip'</code>.</p>
+              </div>
+            </div>
+
+            <div class="cleaning-row">
+              <div class="cleaning-step-meta">
+                <span class="cleaning-badge">STEP 2</span>
+                <span class="cleaning-count cleaning-drop">&minus;3,987 &rarr; 18,464</span>
+              </div>
+              <div class="cleaning-body">
+                <h3>Drop blank tweets and invalid labels</h3>
+                <p>Filtered out any row with empty text or a label value other than <code>0</code> (non-hate) or <code>1</code> (hate).</p>
+              </div>
+            </div>
+
+            <div class="cleaning-row">
+              <div class="cleaning-step-meta">
+                <span class="cleaning-badge">STEP 3</span>
+                <span class="cleaning-count cleaning-drop">&minus;496 &rarr; 17,968</span>
+              </div>
+              <div class="cleaning-body">
+                <h3>Remove exact duplicates</h3>
+                <p>Dropped repeated <code>(text, label)</code> pairs so copy-pasted tweets and retweets wouldn&rsquo;t inflate cluster sizes or skew word counts.</p>
+              </div>
+            </div>
+
+            <div class="cleaning-row">
+              <div class="cleaning-step-meta">
+                <span class="cleaning-badge">STEP 4</span>
+                <span class="cleaning-count cleaning-drop">&minus;372 &rarr; 17,596</span>
+              </div>
+              <div class="cleaning-body">
+                <h3>Remove conflicting labels</h3>
+                <p>186 unique tweets appeared in the dataset with both <code>0</code> and <code>1</code> labels. Since there was no way to know which annotation was right, we removed both copies (372 rows total).</p>
+              </div>
+            </div>
+
+            <div class="cleaning-row">
+              <div class="cleaning-step-meta">
+                <span class="cleaning-badge">STEP 5</span>
+                <span class="cleaning-count">2,075 adjusted</span>
+              </div>
+              <div class="cleaning-body">
+                <h3>Normalize Unicode without stripping Filipino text</h3>
+                <p>Applied Unicode NFC normalization and collapsed extra spaces and line breaks (affecting 11.8% of rows). We kept non-ASCII characters like <code>&ntilde;</code> and emojis, and saved an untouched copy of the original text for Tagalog NER, which depends on original casing and punctuation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 7: PIPELINE, RIGOR & SCOPE -->
     <section class="chapter" id="method">
       <div class="prose">
-        <p class="chapter-num">06 · METHODOLOGY &amp; SCOPE</p>
+        <p class="chapter-num">07 · METHODOLOGY &amp; SCOPE</p>
         <h2>From 18,464 raw records to validated political clusters</h2>
       </div>
 
